@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Screening History | GNScreening{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="bg-white rounded-3xl shadow-soft border border-slate-200 p-6">
+    <div class="flex items-center justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-3xl font-bold">Resume history</h1>
+        <p class="text-slate-600 mt-2">Stored uploads and analysis history for recruiter review.</p>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-left text-slate-500">
+            <th class="py-3">File</th>
+            <th class="py-3">Company</th>
+            <th class="py-3">Selected Role</th>
+            <th class="py-3">Uploaded By</th>
+            <th class="py-3">Uploaded At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in history_rows %}
+          <tr class="border-b border-slate-100">
+            <td class="py-3 font-medium">{{ row.original_filename }}</td>
+            <td class="py-3">{{ row.company.name }}</td>
+            <td class="py-3">{{ row.job_role.title }}</td>
+            <td class="py-3">{{ row.uploader.full_name }}</td>
+            <td class="py-3">{{ row.created_at.strftime('%d %b %Y %H:%M') }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="py-6 text-center text-slate-500">No resume history available yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

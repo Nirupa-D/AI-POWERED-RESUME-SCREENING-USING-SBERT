@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% block title %}GNScreening | Semantic Hiring{% endblock %}
+{% block content %}
+<style>
+  .landing-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .landing-hero::before,
+  .landing-hero::after {
+    content: '';
+    position: absolute;
+    inset: auto;
+    border-radius: 9999px;
+    filter: blur(70px);
+    opacity: 0.45;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatGlow 8s ease-in-out infinite;
+  }
+  .landing-hero::before {
+    width: 20rem;
+    height: 20rem;
+    top: 4rem;
+    right: -4rem;
+    background: rgba(37, 99, 235, 0.35);
+  }
+  .landing-hero::after {
+    width: 18rem;
+    height: 18rem;
+    left: -4rem;
+    bottom: -3rem;
+    background: rgba(59, 130, 246, 0.22);
+    animation-delay: 1.5s;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.15));
+    z-index: 0;
+    pointer-events: none;
+  }
+  .orb {
+    position: absolute;
+    width: 22rem;
+    height: 22rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(96,165,250,0.32) 0%, rgba(59,130,246,0.14) 28%, rgba(15,23,42,0) 70%);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: left 0.18s ease-out, top 0.18s ease-out, opacity 0.25s ease;
+    z-index: 0;
+    opacity: 0.9;
+  }
+  .floating-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
+    will-change: transform;
+  }
+  .floating-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.45), rgba(59,130,246,0.15), rgba(255,255,255,0.02));
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .floating-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  }
+  .glow-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(248,250,252,0.96));
+    border: 1px solid rgba(148,163,184,0.18);
+    transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
+  }
+  .glow-card::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(59,130,246,0.24), rgba(59,130,246,0.08) 22%, rgba(255,255,255,0) 56%);
+    opacity: 0;
+    transition: opacity 220ms ease;
+    pointer-events: none;
+  }
+  .glow-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+    pointer-events: none;
+  }
+  .glow-card:hover::before {
+    opacity: 1;
+  }
+  .glow-card:hover {
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 0 28px 70px rgba(37, 99, 235, 0.16);
+    border-color: rgba(59,130,246,0.35);
+  }
+  .motion-float {
+    animation: subtleLift 6.5s ease-in-out infinite;
+  }
+  .motion-float-delay {
+    animation: subtleLift 7.5s ease-in-out infinite;
+    animation-delay: 1.2s;
+  }
+  @keyframes subtleLift {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes floatGlow {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-12px) scale(1.04); }
+  }
+</style>
+
+<section class="landing-hero bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white">
+  <div class="hero-grid"></div>
+  <div class="orb" id="heroOrb"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid lg:grid-cols-2 gap-12 items-center relative z-10">
+    <div class="motion-float">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs uppercase tracking-widest border border-white/10 mb-5">Recruiter Platform</div>
+      <h1 class="text-4xl md:text-6xl font-bold leading-tight">AI-powered screening built like a real hiring product.</h1>
+      <p class="mt-6 text-lg text-slate-200 leading-8">GNScreening combines a professional job portal experience with LinkedIn-style semantic resume matching, explainable rankings, role recommendations, and company-specific recruiter workflows.</p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <a href="{{ url_for('auth.login') }}" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold transition">Enter HR Workspace</a>
+        <a href="{{ url_for('pricing') }}" class="px-6 py-3 rounded-xl border border-white/20 hover:bg-white/10 font-semibold transition">View Plans</a>
+      </div>
+      <div class="mt-10 bg-white/5 rounded-2xl border border-white/10 p-4 md:p-5 backdrop-blur-sm floating-card">
+        <div class="text-sm text-slate-300 mb-3">Search jobs across partner companies</div>
+        <div class="grid md:grid-cols-4 gap-3">
+          <input class="rounded-xl bg-white text-slate-900 px-4 py-3" placeholder="Job title, skills" />
+          <input class="rounded-xl bg-white text-slate-900 px-4 py-3" placeholder="Location" />
+          <select class="rounded-xl bg-white text-slate-900 px-4 py-3"><option>Experience</option><option>Entry</option><option>Mid</option></select>
+          <button class="rounded-xl bg-amber-400 text-slate-950 font-semibold px-4 py-3">Search Jobs</button>
+        </div>
+      </div>
+    </div>
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-soft p-6 text-slate-900 floating-card motion-float-delay">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-slate-50 p-5 border border-slate-100 glow-card">
+          <div class="text-sm text-slate-500">Semantic Match</div>
+          <div class="mt-2 text-3xl font-bold text-blue-600">93%</div>
+          <p class="mt-2 text-sm">Understands resume meaning, not just keyword stuffing.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-50 p-5 border border-slate-100 glow-card">
+          <div class="text-sm text-slate-500">Best Role Shift</div>
+          <div class="mt-2 text-2xl font-bold">ML Engineer → Data Engineer</div>
+          <p class="mt-2 text-sm">Detects stronger fit beyond selected role.</p>
+        </div>
+        <div class="col-span-2 rounded-2xl border border-slate-100 p-5 glow-card">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold text-lg">Trusted Hiring Workflows</h3>
+            <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full">Explainable AI</span>
+          </div>
+          <div class="space-y-3 text-sm text-slate-600">
+            <div>• Company-scoped HR workspaces with plan-aware upload limits</div>
+            <div>• Drag-and-drop resume intake with PDF extraction and history tracking</div>
+            <div>• Role-specific weighted scores for semantic fit, skills, and project evidence</div>
+            <div>• Clean dashboards with Naukri-style filters and recruiter review flow</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <div class="grid md:grid-cols-4 gap-6">
+    {% for company in companies %}
+    <div class="rounded-2xl p-6 shadow-soft glow-card">
+      <div class="text-lg font-bold">{{ company.name }}</div>
+      <div class="text-sm text-slate-500 mt-1">{{ company.industry }}</div>
+      <div class="mt-4 text-sm text-slate-600">{{ company.description }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="bg-white border-y border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="flex items-end justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-3xl font-bold text-slate-900">Featured hiring roles</h2>
+        <p class="mt-2 text-slate-600">Job cards that mirror a real job portal experience.</p>
+      </div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-5">
+      {% for role in featured_roles %}
+      <div class="rounded-2xl p-6 shadow-soft glow-card">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="text-xl font-bold">{{ role.title }}</div>
+            <div class="text-sm text-slate-500">{{ role.company.name }} • {{ role.location }}</div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">{{ role.work_mode }}</span>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-3 text-sm text-slate-600">
+          <div><span class="font-medium text-slate-900">Experience:</span> {{ role.experience_level }}</div>
+          <div><span class="font-medium text-slate-900">Salary:</span> {{ role.salary_range }}</div>
+          <div><span class="font-medium text-slate-900">Type:</span> {{ role.job_type }}</div>
+          <div><span class="font-medium text-slate-900">Dept:</span> {{ role.department }}</div>
+        </div>
+        <p class="mt-4 text-sm text-slate-600">{{ role.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+  const orb = document.getElementById('heroOrb');
+  const hero = document.querySelector('.landing-hero');
+
+  if (orb && hero) {
+    hero.addEventListener('mousemove', (e) => {
+      const rect = hero.getBoundingClientRect();
+      orb.style.left = `${e.clientX - rect.left}px`;
+      orb.style.top = `${e.clientY - rect.top}px`;
+    });
+
+    hero.addEventListener('mouseleave', () => {
+      orb.style.left = '78%';
+      orb.style.top = '34%';
+    });
+  }
+
+  document.querySelectorAll('.glow-card').forEach((card) => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      card.style.setProperty('--x', `${x}%`);
+      card.style.setProperty('--y', `${y}%`);
+    });
+  });
+</script>
+{% endblock %}

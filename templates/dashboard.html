@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Recruiter Workspace | GNScreening{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="bg-white rounded-3xl shadow-soft border border-slate-200 p-6 mb-8">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="text-sm text-blue-600 font-semibold uppercase tracking-widest">{{ company.name }} Workspace</div>
+        <h1 class="text-3xl font-bold mt-2">Recruiter dashboard</h1>
+        <p class="mt-2 text-slate-600">Professional screening pipeline with role-based uploads, explainable AI, and company-limited access.</p>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Current Plan</div>
+          <div class="font-bold text-lg">{{ plan.name }}</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Uploads Used</div>
+          <div class="font-bold text-lg">{{ upload_count }}/{{ plan.upload_limit }}</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Roles</div>
+          <div class="font-bold text-lg">{{ roles|length }}</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Screened</div>
+          <div class="font-bold text-lg">{{ results|length }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-12 gap-8">
+    <aside class="lg:col-span-3 space-y-6">
+      <form method="GET" class="bg-white rounded-3xl shadow-soft border border-slate-200 p-5 space-y-4 sticky top-24">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-lg">Filters</h2>
+          <a href="{{ url_for('dashboard') }}" class="text-sm text-blue-600">Reset</a>
+        </div>
+        {% set role0 = roles[0] if roles else None %}
+        {% set salary_options = roles|map(attribute='salary_range')|list %}
+        {% set location_options = roles|map(attribute='location')|list %}
+        <input type="hidden" name="company" value="{{ company.name }}">
+        <select name="job_type" class="w-full rounded-xl border border-slate-300 px-4 py-3"><option value="">Job type</option><option {% if filters.job_type == 'Full Time' %}selected{% endif %}>Full Time</option></select>
+        <select name="industry" class="w-full rounded-xl border border-slate-300 px-4 py-3"><option value="">Industry</option><option {% if filters.industry == company.industry %}selected{% endif %}>{{ company.industry }}</option></select>
+        <select name="department" class="w-full rounded-xl border border-slate-300 px-4 py-3"><option value="">Department</option>{% for r in roles %}<option {% if filters.department == r.department %}selected{% endif %}>{{ r.department }}</option>{% endfor %}</select>
+        <select name="experience_level" class="w-full rounded-xl border border-slate-300 px-4 py-3"><option value="">Experience level</option>{% for r in roles %}<option {% if filters.experience_level == r.experience_level %}selected{% endif %}>{{ r.experience_level }}</option>{% endfor %}</select>
+        <select name="salary_range" class="w-full rounded-xl border border-slate-300 px-4 py-3"><option value="">Salary range</option>{% for val in salary_options|unique %}<option {% if filters.salary_range == val %}selected{% endif %}>{{ val }}</option>{% endfor %}</select>
+        <input name="skills" value="{{ filters.skills }}" placeholder="Skills" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+        <select name="location" class="w-full rounded-xl border border-slate-300 px-4 py-3"><option value="">Location</option>{% for val in location_options|unique %}<option {% if filters.location == val %}selected{% endif %}>{{ val }}</option>{% endfor %}</select>
+        <select name="employment_type" class="w-full rounded-xl border border-slate-300 px-4 py-3"><option value="">Employment type</option>{% for r in roles %}<option {% if filters.employment_type == r.employment_type %}selected{% endif %}>{{ r.employment_type }}</option>{% endfor %}</select>
+        <select name="work_mode" class="w-full rounded-xl border border-slate-300 px-4 py-3"><option value="">Work mode</option>{% for r in roles %}<option {% if filters.work_mode == r.work_mode %}selected{% endif %}>{{ r.work_mode }}</option>{% endfor %}</select>
+        <input value="{{ company.name }}" disabled class="w-full rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-slate-500">
+        <button class="w-full rounded-xl bg-slate-950 text-white py-3 font-semibold">Apply Filters</button>
+      </form>
+    </aside>
+
+    <section class="lg:col-span-9 space-y-6">
+      <div class="bg-white rounded-3xl shadow-soft border border-slate-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold">Resume upload and AI screening</h2>
+          {% if upload_count >= plan.upload_limit %}
+          <a href="{{ url_for('pricing') }}" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-900 font-semibold">Upgrade Plan</a>
+          {% endif %}
+        </div>
+        <form method="POST" enctype="multipart/form-data" id="uploadForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-2">Select role</label>
+            <select name="role_id" class="w-full rounded-xl border border-slate-300 px-4 py-3" required>
+              {% for role in roles %}
+              <option value="{{ role.id }}">{{ role.title }} — {{ role.department }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <label class="block border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center bg-slate-50 hover:bg-slate-100 transition cursor-pointer">
+            <input type="file" name="resumes" multiple accept=".pdf" class="hidden" onchange="document.getElementById('fileLabel').innerText = this.files.length + ' file(s) selected'">
+            <div class="text-lg font-semibold">Drag and drop resumes here</div>
+            <div class="text-sm text-slate-500 mt-2" id="fileLabel">Upload multiple PDF resumes</div>
+          </label>
+          <button class="rounded-xl bg-blue-600 text-white px-6 py-3 font-semibold">Run AI Screening</button>
+          <div id="loadingState" class="hidden text-sm text-blue-600 font-medium">Screening in progress... parsing PDFs, computing embeddings, and generating explainability.</div>
+        </form>
+      </div>
+
+      {% if top_candidates %}
+      <div class="bg-white rounded-3xl shadow-soft border border-slate-200 p-6">
+        <h2 class="text-xl font-bold mb-4">Top 3 candidates</h2>
+        <div class="grid md:grid-cols-3 gap-4">
+          {% for candidate in top_candidates %}
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50">
+            <div class="flex items-center justify-between">
+              <span class="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-700 font-semibold">Rank #{{ loop.index }}</span>
+              <span class="text-lg font-bold text-blue-600">{{ candidate.final_score }}%</span>
+            </div>
+            <div class="mt-4 font-semibold">{{ candidate.resume_record.original_filename }}</div>
+            <div class="text-sm text-slate-500 mt-1">Best suited: {{ candidate.best_suited_role }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="space-y-5">
+        {% for result in results %}
+        <div class="bg-white rounded-3xl shadow-soft border border-slate-200 p-6">
+          <div class="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-3 flex-wrap">
+                <h3 class="text-xl font-bold">{{ result.resume_record.original_filename }}</h3>
+                {% if result.rank_position and result.rank_position <= 3 %}
+                <span class="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-700 font-semibold">Top {{ result.rank_position }}</span>
+                {% endif %}
+              </div>
+              <div class="mt-2 text-sm text-slate-500">Selected role: {{ result.selected_role.title }} • Best suited role: {{ result.best_suited_role }}</div>
+            </div>
+            <div class="text-right min-w-[180px]">
+              <div class="text-sm text-slate-500">Final match</div>
+              <div class="text-3xl font-bold text-blue-600">{{ result.final_score }}%</div>
+            </div>
+          </div>
+
+          <div class="mt-5 w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+            <div class="h-3 rounded-full bg-blue-600" style="width: {{ result.final_score }}%"></div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4 mt-6">
+            <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200"><div class="text-xs text-slate-500">Semantic score</div><div class="text-2xl font-bold">{{ result.semantic_score }}%</div></div>
+            <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200"><div class="text-xs text-slate-500">Skill validation score</div><div class="text-2xl font-bold">{{ result.skill_score }}%</div></div>
+            <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200"><div class="text-xs text-slate-500">Project relevance score</div><div class="text-2xl font-bold">{{ result.project_score }}%</div></div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-5 mt-6 text-sm">
+            <div class="rounded-2xl border border-slate-200 p-4">
+              <div class="font-semibold mb-2">Matched skills</div>
+              <div class="flex flex-wrap gap-2">{% for s in result.matched_skills|fromjson %}<span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">{{ s }}</span>{% else %}<span class="text-slate-500">No direct skills matched.</span>{% endfor %}</div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 p-4">
+              <div class="font-semibold mb-2">Missing skills</div>
+              <div class="flex flex-wrap gap-2">{% for s in result.missing_skills|fromjson %}<span class="px-3 py-1 rounded-full bg-rose-50 text-rose-700">{{ s }}</span>{% else %}<span class="text-slate-500">No major gaps.</span>{% endfor %}</div>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-5 mt-5 text-sm text-slate-600">
+            <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200"><div class="font-semibold text-slate-900 mb-2">Why suitable</div>{{ result.why_suitable }}</div>
+            <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200"><div class="font-semibold text-slate-900 mb-2">Improvement suggestions</div>{{ result.suggestions }}</div>
+          </div>
+
+          <div class="rounded-2xl border border-blue-100 bg-blue-50 p-4 mt-5 text-sm text-slate-700">
+            <div class="font-semibold text-slate-900 mb-2">Explainable AI summary</div>
+            {{ result.explanation }}
+          </div>
+        </div>
+        {% else %}
+        <div class="bg-white rounded-3xl shadow-soft border border-slate-200 p-10 text-center text-slate-500">No screening results yet. Upload resumes to begin.</div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+  document.getElementById('uploadForm')?.addEventListener('submit', function() {
+    document.getElementById('loadingState').classList.remove('hidden');
+  });
+</script>
+{% endblock %}
